@@ -20,6 +20,8 @@ Schedule (daily 07:00)
   → Build HTML digest → send via Gmail SMTP
 ```
 
+https://github.com/user-attachments/assets/0f5f1280-ff79-494d-93f0-4deb1960647e
+
 | Group | Nodes | Purpose |
 |---|---|---|
 | 🟦 Fetch | Schedule Trigger, HTTP Request, Split Out, Edit Fields, Remove Duplicates | Get new working-student / internship postings within a 30 km radius |
