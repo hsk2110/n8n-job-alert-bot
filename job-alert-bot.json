@@ -13,7 +13,7 @@
             },
             {
               "name": "wo",
-              "value": "<your-city>"
+              "value": "Garching b. München"
             },
             {
               "name": "umkreis",
@@ -29,7 +29,7 @@
             },
             {
               "name": "was",
-              "value": "<job-description>"
+              "value": "Werkstudent Informatik"
             }
           ]
         },
@@ -252,8 +252,14 @@
         "url": "http://ollama:11434/api/chat",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: \"qwen3:8b\",\n  stream: false,\n  think: false,\n  options: { num_ctx: 2048, temperature: 0.2 },\n  format: {\n    type: \"object\",\n    properties: { score: { type: \"integer\" }, reason: { type: \"string\" } },\n    required: [\"score\", \"reason\"]\n  },\n  messages: [\n    { role: \"system\", content: \"You are a career assistant. Rate from 1-10 how well a job matches this candidate. CANDIDATE: <Information about yourself that the LLM can match to available jobs> Reply as JSON with score and a one-sentence reason in English.\" },\n    { role: \"user\", content: `Title: ${$json.title}\\nCompany: ${$json.company}\\nOccupation: ${$json.occupation}` }\n  ]\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"qwen3:8b\",\n  stream: false,\n  think: false,\n  options: { num_ctx: 2048, temperature: 0.2 },\n  format: {\n    type: \"object\",\n    properties: { score: { type: \"integer\" }, reason: { type: \"string\" } },\n    required: [\"score\", \"reason\"]\n  },\n  messages: [\n    { role: \"system\", content: \"You are a career assistant. Rate from 1-10 how well a job matches this candidate. CANDIDATE: <information about yourself that determines the rating> Reply as JSON with score and a one-sentence reason in English.\" },\n    { role: \"user\", content: `Title: ${$json.title}\\nCompany: ${$json.company}\\nOccupation: ${$json.occupation}` }\n  ]\n}) }}",
         "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 0
+            }
+          },
           "timeout": 18000
         }
       },
@@ -264,7 +270,9 @@
         0
       ],
       "id": "3153407e-44f5-4643-b27f-1eca2eaab363",
-      "name": "Ollama Message"
+      "name": "Ollama Message",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -420,7 +428,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "2fff355a-6451-46a3-91ed-155bbc6c516a",
+  "versionId": "a6dcaed2-6c15-4346-a6c2-9fcf397bffff",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "219a93ae75f18d0988abc60fbca7685193297ccf62114fcf41fe960f956ff8c8"
