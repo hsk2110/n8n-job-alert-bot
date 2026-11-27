@@ -1,0 +1,431 @@
+{
+  "name": "Job Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "angebotsart",
+              "value": "34"
+            },
+            {
+              "name": "wo",
+              "value": "<your-city>"
+            },
+            {
+              "name": "umkreis",
+              "value": "30"
+            },
+            {
+              "name": "veroeffentlichtseit",
+              "value": "1"
+            },
+            {
+              "name": "size",
+              "value": "50"
+            },
+            {
+              "name": "was",
+              "value": "<job-description>"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "jobboerse-jobsuche"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        256,
+        0
+      ],
+      "id": "b9d6ca57-ac94-4421-bde5-d878170f4640",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "ergebnisliste",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "7097bb18-8fae-43c2-88c2-383b7aa46842",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff0d1415-3c1a-417c-8434-905787066aa7",
+              "name": "title",
+              "value": "={{ $json.stellenangebotsTitel }}",
+              "type": "string"
+            },
+            {
+              "id": "9e76a660-021c-45f8-bf08-057cb0191812",
+              "name": "company",
+              "value": "={{ $json.firma }}",
+              "type": "string"
+            },
+            {
+              "id": "2afbbe57-ac34-4954-ad93-60a2b85b4da2",
+              "name": "occupation",
+              "value": "={{ $json.hauptberuf }}",
+              "type": "string"
+            },
+            {
+              "id": "d1430766-06c8-4361-ad29-4eee477b4616",
+              "name": "distance_km",
+              "value": "={{ $json.entfernung }}",
+              "type": "string"
+            },
+            {
+              "id": "4229c55d-d6ba-4df5-b6e5-365498a9f9ef",
+              "name": "start",
+              "value": "={{ $json.eintrittszeitraum.von }}",
+              "type": "string"
+            },
+            {
+              "id": "7876c6ea-350e-4160-b2c8-5234818dd771",
+              "name": "refnr",
+              "value": "={{ $json.referenznummer }}",
+              "type": "string"
+            },
+            {
+              "id": "75aa2eb8-6153-414a-b086-5b50893a23b6",
+              "name": "url",
+              "value": "=https://www.arbeitsagentur.de/jobsuche/jobdetail/{{ $json.referenznummer }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        704,
+        0
+      ],
+      "id": "e0b751df-3e5a-4303-bafb-26b18974d638",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n Job Bot <your-email>",
+        "toEmail": "<your-email>",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2176,
+        0
+      ],
+      "id": "1ec90785-3f15-45a3-8798-e94a7b70f4b4",
+      "name": "Send an Email",
+      "webhookId": "de16bda0-3560-4c17-b823-98c919191ae1",
+      "credentials": {
+        "smtp": {
+          "id": "NjB8IR6OFlR28uZn",
+          "name": "gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.refnr }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        928,
+        0
+      ],
+      "id": "e45bb4f0-0f5a-459a-a792-694ac524165c",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        32,
+        0
+      ],
+      "id": "b01440b7-e85d-48e0-be89-460bb39d3a86",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "# Fetch from Jobbörse",
+        "height": 272,
+        "width": 1104,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -80
+      ],
+      "id": "a0d0e3da-6fbc-426b-9472-7b2f53b21caf",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# AI Scoring",
+        "height": 272,
+        "width": 784,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1104,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "9f0f928c-83dd-439a-bfdd-609fcac8a67f",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Notify\n",
+        "height": 272,
+        "width": 448
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1888,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "ccc9b1d0-8a6e-4958-87c8-60c9bcbb6027",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $('Remove Duplicates').all();\n\nreturn $input.all().map((item, i) => {\n  let r;\n  try { r = JSON.parse(item.json.message.content); }\n  catch (e) { r = { score: 0, reason: 'Could not parse model output' }; }\n  return { json: { ...jobs[i].json, score: r.score, reason: r.reason } };\n}).sort((a, b) => b.json.score - a.json.score);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        0
+      ],
+      "id": "c0fced9e-505f-4bdb-8358-792413eba0b4",
+      "name": "Merge Scores"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"qwen3:8b\",\n  stream: false,\n  think: false,\n  options: { num_ctx: 2048, temperature: 0.2 },\n  format: {\n    type: \"object\",\n    properties: { score: { type: \"integer\" }, reason: { type: \"string\" } },\n    required: [\"score\", \"reason\"]\n  },\n  messages: [\n    { role: \"system\", content: \"You are a career assistant. Rate from 1-10 how well a job matches this candidate. CANDIDATE: <Information about yourself that the LLM can match to available jobs> Reply as JSON with score and a one-sentence reason in English.\" },\n    { role: \"user\", content: `Title: ${$json.title}\\nCompany: ${$json.company}\\nOccupation: ${$json.occupation}` }\n  ]\n}) }}",
+        "options": {
+          "timeout": 18000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1168,
+        0
+      ],
+      "id": "3153407e-44f5-4643-b27f-1eca2eaab363",
+      "name": "Ollama Message"
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;');\nconst jobs = $input.all().map(i => i.json);\nif (jobs.length === 0) return [];\n\nconst rows = jobs.map(j => `\n<tr>\n  <td style=\"padding:10px;font-size:20px;font-weight:bold;vertical-align:top;\">${j.score}/10</td>\n  <td style=\"padding:10px;\">\n    <a href=\"${j.url}\" style=\"font-size:16px;\">${esc(j.title)}</a><br>\n    <span style=\"color:#555;\">${esc(j.company)} · ${j.distance_km} km · Start: ${j.start}</span><br>\n    <i style=\"color:#777;\">${esc(j.reason)}</i>\n  </td>\n</tr>`).join('');\n\nreturn [{ json: {\n  subject: `${jobs.length} job matches – ${new Date().toLocaleDateString('de-DE')}`,\n  html: `<h2>Your daily job matches</h2><table>${rows}</table>`\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1952,
+        0
+      ],
+      "id": "5cf3f64f-02c8-4d78-a1cf-fb8f59a41365",
+      "name": "Construct Email String"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3d4fbff4-042a-4ce2-9631-3fb2da9cfceb",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 6,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1648,
+        0
+      ],
+      "id": "c1cad6ee-ca42-4432-aea8-ba34557a47e4",
+      "name": "Filter for Score >= 6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Ollama Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Message": {
+      "main": [
+        [
+          {
+            "node": "Merge Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construct Email String": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Scores": {
+      "main": [
+        [
+          {
+            "node": "Filter for Score >= 6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter for Score >= 6": {
+      "main": [
+        [
+          {
+            "node": "Construct Email String",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2fff355a-6451-46a3-91ed-155bbc6c516a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "219a93ae75f18d0988abc60fbca7685193297ccf62114fcf41fe960f956ff8c8"
+  },
+  "nodeGroups": [],
+  "id": "mF7FNXy4XExU1u7j",
+  "tags": []
+}
