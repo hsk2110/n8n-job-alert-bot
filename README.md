@@ -99,6 +99,8 @@ docker exec ollama ollama ps   # PROCESSOR column shows GPU/CPU split
    - **Ollama node:** the candidate profile in the system prompt
    - **Send Email:** sender and recipient address
    - **Filter:** minimum score (default 6)
+   - **Batching:** one request at a time
+   - **Retry On Fail:** retries 3 times
 
 ### 4. Test and activate
 - Deactivate *Remove Duplicates* (`D`) for test runs, then re-enable it.
